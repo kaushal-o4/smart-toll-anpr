@@ -9,6 +9,10 @@
 ![MySQL](https://img.shields.io/badge/MySQL%208-4479A1?logo=mysql&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
+![TollVision live camera: ANPR and two-line speed detection](docs/screenshots/live-camera.jpg)
+
+⭐ If you find this project useful, please star the repo!
+
 ---
 
 ## Table of Contents
