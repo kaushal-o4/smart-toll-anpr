@@ -1,0 +1,116 @@
+/* Global styles + theme tokens. Colors are HSL triplets consumed by tailwind.config.js.
+   Light theme in :root, dark "control-room" theme in .dark (default). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 97%;
+    --foreground: 222 40% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 40% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 40% 11%;
+    --primary: 36 95% 46%;
+    --primary-foreground: 30 40% 8%;
+    --secondary: 214 25% 92%;
+    --secondary-foreground: 222 40% 15%;
+    --muted: 214 25% 94%;
+    --muted-foreground: 217 14% 42%;
+    --accent: 190 80% 92%;
+    --accent-foreground: 194 80% 22%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 65% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 32 95% 48%;
+    --warning-foreground: 30 40% 8%;
+    --info: 199 85% 42%;
+    --info-foreground: 0 0% 100%;
+    --border: 214 22% 86%;
+    --input: 214 22% 84%;
+    --ring: 36 95% 46%;
+    --radius: 0.6rem;
+    --sidebar: 222 40% 11%;
+    --sidebar-foreground: 214 25% 85%;
+    --sidebar-border: 222 30% 18%;
+    --grid-line: 214 22% 88%;
+    /* validated categorical chart palette (light) */
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+    --series-5: #ee7fac; --series-6: #008a17; --series-7: #6a4ce2; --series-8: #ec4647;
+  }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 210 30% 94%;
+    --card: 222 40% 9%;
+    --card-foreground: 210 30% 94%;
+    --popover: 222 40% 10%;
+    --popover-foreground: 210 30% 94%;
+    --primary: 38 96% 54%;
+    --primary-foreground: 30 50% 7%;
+    --secondary: 220 30% 15%;
+    --secondary-foreground: 210 30% 92%;
+    --muted: 220 30% 13%;
+    --muted-foreground: 215 18% 62%;
+    --accent: 192 60% 16%;
+    --accent-foreground: 188 90% 70%;
+    --destructive: 0 75% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 60% 45%;
+    --success-foreground: 150 60% 6%;
+    --warning: 35 95% 55%;
+    --warning-foreground: 30 50% 7%;
+    --info: 190 85% 52%;
+    --info-foreground: 200 60% 6%;
+    --border: 220 28% 17%;
+    --input: 220 28% 20%;
+    --ring: 38 96% 54%;
+    --sidebar: 224 50% 5%;
+    --sidebar-foreground: 214 22% 78%;
+    --sidebar-border: 222 32% 13%;
+    --grid-line: 220 28% 13%;
+    /* validated categorical chart palette (dark) */
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-5: #e24d8b; --series-6: #0aac23; --series-7: #9887ef; --series-8: #eb6263;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+  }
+}
+
+@layer components {
+  /* Subtle blueprint grid behind the main content area */
+  .control-grid {
+    background-image:
+      linear-gradient(hsl(var(--grid-line) / 0.6) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--grid-line) / 0.6) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  /* Indian number-plate look used across tables */
+  .plate {
+    @apply inline-flex items-center rounded border border-foreground/25 bg-white px-1.5 py-0.5 font-mono text-[0.78rem] font-bold tracking-wider text-neutral-900 shadow-sm;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 999px;
+  }
+}

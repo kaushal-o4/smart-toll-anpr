@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TollVision Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a33; --panel2:#18223f; --line:#26335a;
+    --text:#e8ecf8; --muted:#9aa6c7; --accent:#38bdf8; --accent2:#a78bfa;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#050813;color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;overflow:hidden}
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .deck{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
+  .slide{position:absolute;inset:0;background:radial-gradient(1200px 600px at 85% -10%,rgba(56,189,248,.12),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(167,139,250,.12),transparent 60%),var(--bg);
+    padding:5.2% 6% 6%;display:none;flex-direction:column;font-size:min(2.1vw,3.73vh)}
+  .slide.active{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.62em;margin-bottom:.5em}
+  h1{font-size:2.3em;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+  h2{font-size:1.65em;font-weight:800;letter-spacing:-.01em;margin-bottom:.7em}
+  h3{font-size:.95em;font-weight:700;margin-bottom:.35em;color:var(--accent)}
+  p,li{color:var(--text);line-height:1.45}
+  .muted{color:var(--muted)}
+  ul{list-style:none}
+  ul li{position:relative;padding-left:1.1em;margin:.35em 0}
+  ul li::before{content:"";position:absolute;left:0;top:.6em;width:.45em;height:.45em;border-radius:2px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  ol{padding-left:1.3em} ol li{margin:.3em 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.4em;flex:1;min-height:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1em}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:.6em;padding:.9em 1em}
+  .card p,.card li{font-size:.82em}
+  .pill{display:inline-block;padding:.15em .6em;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:.62em;color:var(--muted);margin:.15em .2em 0 0}
+  code,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:.85em;background:var(--panel2);padding:.05em .35em;border-radius:.25em;color:#c7d2fe}
+  table{border-collapse:collapse;width:100%;font-size:.72em}
+  th,td{border-bottom:1px solid var(--line);padding:.42em .5em;text-align:left}
+  th{color:var(--muted);font-weight:600}
+  .big{font-size:1.25em;font-weight:700}
+  .formula{font-family:"JetBrains Mono",monospace;font-size:1.15em;background:var(--panel);border:1px solid var(--line);border-radius:.5em;padding:.6em .9em;display:inline-block;color:#fff}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  svg{width:100%;height:100%}
+  svg text{font-family:Inter,Arial,sans-serif}
+  .footer{position:absolute;left:6%;right:6%;bottom:3.2%;display:flex;justify-content:space-between;font-size:.55em;color:var(--muted)}
+  .title-slide{justify-content:center}
+  .title-slide h1{max-width:85%}
+  .bar{height:.3em;width:5em;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;margin:1.1em 0}
+  .counter{position:fixed;right:14px;bottom:10px;color:var(--muted);font:600 13px Inter,sans-serif;background:rgba(18,26,51,.8);padding:4px 10px;border-radius:99px;border:1px solid var(--line);z-index:5}
+  .progress{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:5;transition:width .3s}
+  .hint{position:fixed;left:14px;bottom:10px;color:var(--muted);font:500 12px Inter,sans-serif;opacity:.7;z-index:5}
+  .navbtn{position:fixed;top:50%;transform:translateY(-50%);background:rgba(18,26,51,.6);border:1px solid var(--line);color:var(--text);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:18px;z-index:5}
+  .navbtn:hover{background:var(--panel2)} #prev{left:8px} #next{right:8px}
+  .shot{border:1px dashed var(--line);border-radius:.5em;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.7em;min-height:5em;background:var(--panel)}
+  @media print{.counter,.hint,.navbtn,.progress{display:none}.slide{display:flex!important;position:relative;page-break-after:always;height:100vh}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="stage"><div class="deck" id="deck">
+
+<!-- 1 Title -->
+<section class="slide title-slide">
+  <div class="kicker">Final Year Project · 2026–27</div>
+  <h1>AI-Based Smart Barrier-Free Toll Collection &amp; Speed Enforcement System Using ANPR</h1>
+  <div class="bar"></div>
+  <p class="big" style="color:var(--accent)">TollVision</p>
+  <p class="muted" style="margin-top:1em">[Student 1] · [Student 2] · [Student 3] · [Student 4]<br>Guide: [Prof. Guide Name] · Department of [Branch] · [College Name]</p>
+  <div class="footer"><span>YOLOv8 · EasyOCR · FastAPI · React · MySQL</span><span>TollVision</span></div>
+</section>
+
+<!-- 2 Problem -->
+<section class="slide">
+  <div class="kicker">Motivation</div><h2>The Problem</h2>
+  <div class="grid2">
+    <ul>
+      <li>Toll plazas still use <b>physical barriers</b> → queues, idling, fuel waste, emissions</li>
+      <li>FASTag read failures, low balance and blacklisted tags <b>block lanes</b></li>
+      <li>Speed enforcement needs <b>separate radar / cameras</b></li>
+      <li><b>Stolen</b> and <b>cloned-plate</b> vehicles pass unnoticed</li>
+      <li>Plaza managers lack <b>real-time, data-driven</b> visibility</li>
+    </ul>
+    <div class="grid3" style="grid-template-columns:1fr;align-content:center">
+      <div class="card"><h3>Congestion</h3><p>Stop-and-go at every plaza</p></div>
+      <div class="card"><h3>Safety</h3><p>Overspeeding near plazas is unchecked</p></div>
+      <div class="card"><h3>Fraud</h3><p>Tag swapping, cloned &amp; stolen plates</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Objectives -->
+<section class="slide">
+  <div class="kicker">Goals</div><h2>Objectives</h2>
+  <div class="grid3">
+    <div class="card"><h3>1 · Detect</h3><p>Detect &amp; classify vehicles with YOLOv8 (car, SUV, truck, bus, bike, auto, emergency)</p></div>
+    <div class="card"><h3>2 · Read</h3><p>Read Indian plates with EasyOCR + format-aware correction</p></div>
+    <div class="card"><h3>3 · Measure</h3><p>Estimate speed with two virtual lines</p></div>
+    <div class="card"><h3>4 · Charge</h3><p>Toll + 18% GST, FASTag → wallet → pending</p></div>
+    <div class="card"><h3>5 · Enforce</h3><p>Overspeed fines, blacklist / stolen / duplicate alerts</p></div>
+    <div class="card"><h3>6 · Manage</h3><p>Secure real-time dashboard, reports, analytics, forecasts</p></div>
+  </div>
+</section>
+
+<!-- 4 Literature -->
+<section class="slide">
+  <div class="kicker">Background</div><h2>Literature Survey</h2>
+  <table>
+    <tr><th>Work</th><th>Contribution</th><th>Used / gap</th></tr>
+    <tr><td>Redmon et al., CVPR 2016 — YOLO</td><td>Single-pass real-time detection</td><td>Foundation of our detector</td></tr>
+    <tr><td>Jocher et al., Ultralytics YOLOv8, 2023</td><td>Anchor-free head, C2f, easy API</td><td>Used (yolov8n, COCO)</td></tr>
+    <tr><td>Baek et al., CVPR 2019 — CRAFT</td><td>Character-region text detection</td><td>Inside EasyOCR</td></tr>
+    <tr><td>Shi et al., TPAMI 2017 — CRNN</td><td>CNN + BiLSTM + CTC recognition</td><td>Inside EasyOCR</td></tr>
+    <tr><td>Anagnostopoulos 2008; Du 2013 — ALPR surveys</td><td>Pipeline &amp; challenges</td><td>Lighting, plate variety</td></tr>
+    <tr><td>Laroca et al., IJCNN 2018</td><td>YOLO-based ALPR</td><td>No tolling / speed</td></tr>
+    <tr><td>NPCI NETC — FASTag</td><td>RFID e-tolling</td><td>Still barrier-based</td></tr>
+  </table>
+  <p style="margin-top:.8em"><b class="warn">Gap:</b> no integrated, open system combining free-flow tolling, speed enforcement and fraud detection.</p>
+</section>
+
+<!-- 5 Proposed system -->
+<section class="slide">
+  <div class="kicker">Solution</div><h2>Proposed System</h2>
+  <div style="flex:1;min-height:0">
+  <svg viewBox="0 0 1000 300" role="img" aria-label="Proposed system flow">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#38bdf8"/></marker></defs>
+    <g font-size="17" fill="#e8ecf8" text-anchor="middle">
+      <rect x="10" y="110" width="150" height="80" rx="12" fill="#18223f" stroke="#38bdf8"/><text x="85" y="145">Camera</text><text x="85" y="168" font-size="13" fill="#9aa6c7">video frames</text>
+      <rect x="215" y="110" width="170" height="80" rx="12" fill="#18223f" stroke="#a78bfa"/><text x="300" y="145">AI Module</text><text x="300" y="168" font-size="13" fill="#9aa6c7">YOLOv8 · OCR · speed</text>
+      <rect x="440" y="110" width="170" height="80" rx="12" fill="#18223f" stroke="#38bdf8"/><text x="525" y="145">FastAPI</text><text x="525" y="168" font-size="13" fill="#9aa6c7">toll engine · rules</text>
+      <rect x="665" y="20" width="150" height="70" rx="12" fill="#18223f" stroke="#34d399"/><text x="740" y="52">MySQL</text><text x="740" y="73" font-size="13" fill="#9aa6c7">12 tables</text>
+      <rect x="665" y="210" width="150" height="70" rx="12" fill="#18223f" stroke="#fbbf24"/><text x="740" y="242">WebSocket</text><text x="740" y="263" font-size="13" fill="#9aa6c7">real-time push</text>
+      <rect x="855" y="110" width="135" height="80" rx="12" fill="#18223f" stroke="#38bdf8"/><text x="922" y="145">React</text><text x="922" y="168" font-size="13" fill="#9aa6c7">dashboard</text>
+    </g>
+    <g stroke="#38bdf8" stroke-width="2.5" fill="none" marker-end="url(#ar)">
+      <path d="M160 150H212"/><path d="M385 150H437"/><path d="M610 135L662 75"/><path d="M610 165L662 230"/><path d="M815 245L880 192"/><path d="M815 55L880 108"/>
+    </g>
+    <text x="410" y="135" font-size="12" fill="#9aa6c7" text-anchor="middle">event</text>
+    <text x="410" y="210" font-size="12" fill="#9aa6c7" text-anchor="middle">X-API-Key</text>
+  </svg>
+  </div>
+  <p class="muted" style="font-size:.75em">Event-driven: the camera reports <i>what it saw</i>; the server decides <i>what to charge</i>.</p>
+</section>
+
+<!-- 6 Architecture -->
+<section class="slide">
+  <div class="kicker">Design</div><h2>System Architecture</h2>
+  <div style="flex:1;min-height:0">
+  <svg viewBox="0 0 1000 380" role="img" aria-label="Layered architecture">
+    <g font-size="15" fill="#e8ecf8">
+      <rect x="10" y="10" width="980" height="80" rx="10" fill="#121a33" stroke="#26335a"/>
+      <text x="25" y="35" fill="#38bdf8" font-weight="700">EDGE</text>
+      <g text-anchor="middle">
+        <rect x="120" y="30" width="130" height="45" rx="8" fill="#18223f" stroke="#26335a"/><text x="185" y="58">IP Cameras ×4</text>
+        <rect x="280" y="30" width="120" height="45" rx="8" fill="#18223f" stroke="#26335a"/><text x="340" y="58">Capture</text>
+        <rect x="420" y="30" width="120" height="45" rx="8" fill="#18223f" stroke="#26335a"/><text x="480" y="58">YOLOv8</text>
+        <rect x="560" y="30" width="120" height="45" rx="8" fill="#18223f" stroke="#26335a"/><text x="620" y="58">Tracker</text>
+        <rect x="700" y="30" width="130" height="45" rx="8" fill="#18223f" stroke="#26335a"/><text x="765" y="58">Plate + OCR</text>
+        <rect x="850" y="30" width="125" height="45" rx="8" fill="#18223f" stroke="#26335a"/><text x="912" y="58">Speed</text>
+      </g>
+      <rect x="10" y="110" width="980" height="110" rx="10" fill="#121a33" stroke="#26335a"/>
+      <text x="25" y="135" fill="#a78bfa" font-weight="700">APPLICATION · FastAPI</text>
+      <g text-anchor="middle">
+        <rect x="120" y="150" width="150" height="50" rx="8" fill="#18223f" stroke="#a78bfa"/><text x="195" y="180">Routes /api/v1</text>
+        <rect x="300" y="150" width="150" height="50" rx="8" fill="#18223f" stroke="#a78bfa"/><text x="375" y="180">Security (JWT)</text>
+        <rect x="480" y="150" width="170" height="50" rx="8" fill="#18223f" stroke="#a78bfa"/><text x="565" y="180">Services</text>
+        <rect x="680" y="150" width="140" height="50" rx="8" fill="#18223f" stroke="#a78bfa"/><text x="750" y="180">Repositories</text>
+        <rect x="850" y="150" width="125" height="50" rx="8" fill="#18223f" stroke="#fbbf24"/><text x="912" y="180">WS Hub</text>
+      </g>
+      <rect x="10" y="240" width="480" height="130" rx="10" fill="#121a33" stroke="#26335a"/>
+      <text x="25" y="265" fill="#34d399" font-weight="700">DATA</text>
+      <g text-anchor="middle">
+        <ellipse cx="170" cy="320" rx="95" ry="32" fill="#18223f" stroke="#34d399"/><text x="170" y="325">MySQL / SQLite</text>
+        <rect x="300" y="295" width="170" height="50" rx="8" fill="#18223f" stroke="#34d399"/><text x="385" y="325">media · reports</text>
+      </g>
+      <rect x="510" y="240" width="480" height="130" rx="10" fill="#121a33" stroke="#26335a"/>
+      <text x="525" y="265" fill="#38bdf8" font-weight="700">PRESENTATION · React</text>
+      <g text-anchor="middle">
+        <rect x="540" y="295" width="200" height="50" rx="8" fill="#18223f" stroke="#38bdf8"/><text x="640" y="325">Pages + React Query</text>
+        <rect x="760" y="295" width="200" height="50" rx="8" fill="#18223f" stroke="#38bdf8"/><text x="860" y="325">Recharts · WS client</text>
+      </g>
+    </g>
+    <g stroke="#9aa6c7" stroke-width="2" fill="none" stroke-dasharray="5 4">
+      <path d="M912 75V150"/><path d="M750 200V240"/><path d="M640 200V240"/><path d="M912 200V295"/>
+    </g>
+  </svg>
+  </div>
+</section>
+
+<!-- 7 AI pipeline -->
+<section class="slide">
+  <div class="kicker">Core</div><h2>AI Pipeline</h2>
+  <div class="grid2">
+    <ol>
+      <li>Frame from video / webcam / RTSP (or simulator)</li>
+      <li><b>YOLOv8</b> detects car · motorcycle · bus · truck</li>
+      <li>Heuristics refine → SUV / auto-rickshaw / emergency</li>
+      <li><b>Tracker</b> (IoU + centroid) assigns stable IDs</li>
+      <li><b>Speed</b> from line-1 → line-2 crossing time</li>
+      <li>Plate localisation → preprocessing → <b>EasyOCR</b></li>
+      <li>Correction + regex + multi-frame voting</li>
+      <li>POST event → backend</li>
+    </ol>
+    <div class="card" style="align-self:start">
+      <h3>Event JSON</h3>
+<pre class="mono" style="white-space:pre;display:block;font-size:.62em;line-height:1.5;background:none">{
+ "camera_code": "CAM-03",
+ "vehicle_number_raw": "KA 05 MN 432I",
+ "vehicle_class": "car",
+ "confidence": 0.93,
+ "plate_confidence": 0.81,
+ "speed_kmph": 46.0,
+ "timestamp": "2026-12-02T09:40:10"
+}</pre>
+      <p class="muted">Simulation mode generates the same events when PyTorch is unavailable.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 YOLOv8 -->
+<section class="slide">
+  <div class="kicker">Detection</div><h2>YOLOv8 — You Only Look Once</h2>
+  <div style="height:38%">
+  <svg viewBox="0 0 1000 170" role="img" aria-label="YOLOv8 architecture">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#a78bfa"/></marker></defs>
+    <g font-size="16" fill="#e8ecf8" text-anchor="middle">
+      <rect x="5" y="50" width="140" height="70" rx="10" fill="#18223f" stroke="#26335a"/><text x="75" y="82">Input</text><text x="75" y="104" font-size="12" fill="#9aa6c7">640×640×3</text>
+      <rect x="190" y="30" width="200" height="110" rx="10" fill="#18223f" stroke="#38bdf8"/><text x="290" y="72">Backbone</text><text x="290" y="96" font-size="12" fill="#9aa6c7">CSP-Darknet · C2f · SPPF</text>
+      <rect x="435" y="30" width="180" height="110" rx="10" fill="#18223f" stroke="#a78bfa"/><text x="525" y="72">Neck</text><text x="525" y="96" font-size="12" fill="#9aa6c7">PAN-FPN fusion</text>
+      <rect x="660" y="10" width="170" height="40" rx="8" fill="#18223f" stroke="#34d399"/><text x="745" y="36" font-size="13">Head 80×80 (small)</text>
+      <rect x="660" y="65" width="170" height="40" rx="8" fill="#18223f" stroke="#34d399"/><text x="745" y="91" font-size="13">Head 40×40 (medium)</text>
+      <rect x="660" y="120" width="170" height="40" rx="8" fill="#18223f" stroke="#34d399"/><text x="745" y="146" font-size="13">Head 20×20 (large)</text>
+      <rect x="870" y="50" width="125" height="70" rx="10" fill="#18223f" stroke="#fbbf24"/><text x="932" y="82">NMS</text><text x="932" y="104" font-size="12" fill="#9aa6c7">boxes + classes</text>
+    </g>
+    <g stroke="#a78bfa" stroke-width="2.5" fill="none" marker-end="url(#ar2)">
+      <path d="M145 85H187"/><path d="M390 85H432"/><path d="M615 70L657 32"/><path d="M615 85H657"/><path d="M615 100L657 138"/><path d="M830 85H867"/>
+    </g>
+  </svg>
+  </div>
+  <div class="grid3" style="margin-top:.6em">
+    <div class="card"><h3>Anchor-free</h3><p>Predicts box centre &amp; size directly — no anchor tuning</p></div>
+    <div class="card"><h3>COCO classes</h3><p>2 car · 3 motorcycle · 5 bus · 7 truck; conf ≥ 0.35</p></div>
+    <div class="card"><h3>Refinement</h3><p>Area &amp; aspect → SUV / auto; beacon colours → emergency</p></div>
+  </div>
+</section>
+
+<!-- 9 Plate recognition -->
+<section class="slide">
+  <div class="kicker">OCR</div><h2>Number Plate Recognition</h2>
+  <div class="grid2">
+    <div>
+      <h3>Preprocessing</h3>
+      <p><span class="pill">Upscale ≥ 64 px</span><span class="pill">Grayscale</span><span class="pill">Bilateral filter</span><span class="pill">CLAHE</span><span class="pill">Otsu</span></p>
+      <h3 style="margin-top:.9em">EasyOCR</h3>
+      <p class="muted" style="font-size:.8em">CRAFT text detection → CRNN (CNN + BiLSTM) → CTC decoding, alphanumeric allow-list</p>
+      <h3 style="margin-top:.9em">Positional correction</h3>
+      <p><code>KA O5 MN 432I</code> → <code class="ok">KA05MN4321</code></p>
+      <p class="muted" style="font-size:.75em">Digit slots: O→0, I→1, S→5, B→8 · Letter slots: reverse</p>
+      <p style="margin-top:.6em;font-size:.75em"><code>^[A-Z]{2}[0-9]{1,2}[A-Z]{0,3}[0-9]{4}$</code><br><code>^[0-9]{2}BH[0-9]{4}[A-Z]{1,2}$</code></p>
+    </div>
+    <div class="card">
+      <h3>Measured on 1 000 synthetic noisy plates</h3>
+      <table>
+        <tr><th>Stage</th><th>Exact</th><th>Char acc.</th></tr>
+        <tr><td>Cleaned only</td><td class="bad">48.9%</td><td>94.69%</td></tr>
+        <tr><td>After correction</td><td class="ok">100%</td><td>100%</td></tr>
+      </table>
+      <p class="muted" style="margin-top:.6em">Simulated confusion noise. Real-image accuracy measured with <code>python -m ai_module.evaluate</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Speed -->
+<section class="slide">
+  <div class="kicker">Enforcement</div><h2>Speed Estimation — Two Virtual Lines</h2>
+  <div class="grid2">
+    <svg viewBox="0 0 460 340" role="img" aria-label="Two-line speed estimation">
+      <polygon points="150,10 310,10 450,330 10,330" fill="#1b2442" stroke="#26335a"/>
+      <line x1="230" y1="10" x2="230" y2="330" stroke="#9aa6c7" stroke-width="3" stroke-dasharray="14 12"/>
+      <line x1="95" y1="100" x2="365" y2="100" stroke="#38bdf8" stroke-width="4"/>
+      <text x="372" y="96" fill="#38bdf8" font-size="15">Line 1 · t₁</text>
+      <line x1="50" y1="250" x2="410" y2="250" stroke="#f87171" stroke-width="4"/>
+      <text x="300" y="275" fill="#f87171" font-size="15">Line 2 · t₂</text>
+      <line x1="40" y1="100" x2="40" y2="250" stroke="#fbbf24" stroke-width="2" marker-start="url(#ar3)" marker-end="url(#ar3)"/>
+      <defs><marker id="ar3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#fbbf24"/></marker></defs>
+      <text x="48" y="180" fill="#fbbf24" font-size="16" font-weight="700">d = 10 m</text>
+      <rect x="250" y="150" width="60" height="85" rx="10" fill="#38bdf8" opacity=".85"/>
+      <rect x="258" y="215" width="44" height="12" rx="2" fill="#fff"/>
+      <text x="280" y="140" fill="#e8ecf8" font-size="13" text-anchor="middle">ID 7</text>
+    </svg>
+    <div>
+      <p class="formula">v = d / Δt × 3.6</p>
+      <h3 style="margin-top:1em">Worked example</h3>
+      <ul>
+        <li>d = 10 m, crosses at frame 1200 and 1227 @ 30 fps</li>
+        <li>Δt = 27/30 = <b>0.9 s</b></li>
+        <li>v = 10/0.9 = 11.11 m/s → <b class="warn">40 km/h</b></li>
+        <li>Limit 30 → fine = 500 + 100×10 = <b class="bad">₹1 500</b></li>
+      </ul>
+      <p class="muted" style="font-size:.72em;margin-top:.6em">Crossing time interpolated between frames · calibrated with GPS test runs · reject Δt &lt; 0.1 s</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 Toll logic -->
+<section class="slide">
+  <div class="kicker">Business rules</div><h2>Toll &amp; Enforcement Logic</h2>
+  <div class="grid2">
+    <ol style="font-size:.88em">
+      <li>Normalise &amp; validate plate</li>
+      <li>Lookup vehicle → unregistered ⇒ <b class="warn">PENDING</b>, owner UNKNOWN</li>
+      <li>Blacklisted / stolen ⇒ <b class="bad">HIGH alert</b></li>
+      <li>Other lane within 10 s or class mismatch ⇒ <b class="bad">DUPLICATE_PLATE</b></li>
+      <li>total = toll + 18% GST + overspeed fine</li>
+      <li>FASTag → wallet → <b class="warn">PENDING</b> + notify</li>
+      <li>Commit · audit log · WebSocket · SMS (mock)</li>
+    </ol>
+    <div class="card">
+      <h3>Tariff (₹, before GST)</h3>
+      <table>
+        <tr><th>Class</th><th>Toll</th><th>Class</th><th>Toll</th></tr>
+        <tr><td>Bike</td><td>0 (exempt)</td><td>Auto</td><td>35</td></tr>
+        <tr><td>Car</td><td>65</td><td>Bus</td><td>220</td></tr>
+        <tr><td>SUV</td><td>95</td><td>Truck</td><td>330</td></tr>
+        <tr><td>Emergency</td><td>0 (exempt)</td><td></td><td></td></tr>
+      </table>
+      <p style="margin-top:.6em;font-size:.75em">Fine: ₹500 + ₹100 / km/h over limit, cap ₹5 000</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 Database -->
+<section class="slide">
+  <div class="kicker">Data</div><h2>Database Design</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li><b>12 tables</b>, 3NF, InnoDB, utf8mb4</li>
+        <li>Money as <code>DECIMAL(10,2)</code></li>
+        <li>vehicle ↔ wallet <b>1 : 1</b>; vehicle_type → vehicles <b>1 : N</b></li>
+        <li>transactions → violations (fine attached to pass)</li>
+        <li>Snapshot plate/owner in transactions → unregistered vehicles &amp; immutable receipts</li>
+        <li>Indexes: plate, created_at, (status, created_at)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="mono" style="font-size:.65em;line-height:1.9;background:none">users · vehicle_types · vehicles<br>wallets · wallet_transactions<br>cameras · transactions · violations<br>notifications · logs · reports · settings</p>
+      <p class="muted" style="margin-top:.6em">SQLAlchemy ORM → MySQL 8 (prod) / SQLite (dev)</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Tech & security -->
+<section class="slide">
+  <div class="kicker">Implementation</div><h2>Technology Stack &amp; Security</h2>
+  <div class="grid3">
+    <div class="card"><h3>AI</h3><p>Python · OpenCV · YOLOv8 · EasyOCR · NumPy</p></div>
+    <div class="card"><h3>Backend</h3><p>FastAPI · SQLAlchemy 2 · Pydantic · reportlab · openpyxl</p></div>
+    <div class="card"><h3>Frontend</h3><p>React 18 · Vite · Tailwind · Radix · Recharts · React Query</p></div>
+    <div class="card"><h3>Data</h3><p>MySQL 8 · SQLite fallback</p></div>
+    <div class="card"><h3>DevOps</h3><p>Docker Compose · nginx · Render · GitHub Actions</p></div>
+    <div class="card"><h3>Security</h3><p>bcrypt · JWT + RBAC · rate limit · ORM (no SQLi) · API key · CORS · audit log</p></div>
+  </div>
+</section>
+
+<!-- 14 Dashboard -->
+<section class="slide">
+  <div class="kicker">Product</div><h2>Dashboard &amp; Features</h2>
+  <div class="grid2">
+    <div class="grid3" style="grid-template-columns:1fr 1fr">
+      <div class="shot">Dashboard<br>screenshots/dashboard.png</div>
+      <div class="shot">Live Camera<br>screenshots/live_camera.png</div>
+      <div class="shot">Violations<br>screenshots/violations.png</div>
+      <div class="shot">Analytics<br>screenshots/analytics.png</div>
+    </div>
+    <ul style="font-size:.88em">
+      <li>Live KPIs, revenue &amp; traffic charts</li>
+      <li>MJPEG live feed + detection log</li>
+      <li>Real-time WebSocket alerts</li>
+      <li>QR receipts (PDF), e-mail (mock)</li>
+      <li>Reports: PDF · Excel · CSV</li>
+      <li>Heat-map &amp; 7-day revenue forecast</li>
+      <li>Users, cameras, settings, audit logs</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 15 Demo -->
+<section class="slide">
+  <div class="kicker">Live</div><h2>Demo Flow</h2>
+  <ol style="font-size:1.05em">
+    <li>Login as <code>admin</code> / <code>Admin@123</code></li>
+    <li>Dashboard overview — today’s KPIs and charts</li>
+    <li>Click <b>Simulate</b> → 5 vehicles pass the gantry</li>
+    <li>Overspeed alert pops up in real time</li>
+    <li>Settle a <b class="warn">PENDING</b> transaction → QR receipt PDF</li>
+    <li>Generate a revenue report (Excel)</li>
+  </ol>
+</section>
+
+<!-- 16 Results -->
+<section class="slide">
+  <div class="kicker">Evaluation</div><h2>Results, Advantages &amp; Limitations</h2>
+  <div class="grid3">
+    <div class="card"><h3>Results</h3><ul><li>End-to-end flow verified in simulation</li><li>Plate correction 48.9% → 100% (synthetic)</li><li>Speed formula verified</li><li>Real-video mAP / OCR / speed MAE: to be measured</li></ul></div>
+    <div class="card"><h3 class="ok">Advantages</h3><ul><li>No stopping at plazas</li><li>One camera: toll + speed + security</li><li>Works without FASTag</li><li>Open-source, low cost</li></ul></div>
+    <div class="card"><h3 class="bad">Limitations</h3><ul><li>Lighting / plate quality</li><li>COCO lacks Indian classes</li><li>Not certified speed equipment</li><li>Payments simulated</li></ul></div>
+  </div>
+</section>
+
+<!-- 17 Future & thanks -->
+<section class="slide">
+  <div class="kicker">Next</div><h2>Future Scope &amp; Conclusion</h2>
+  <div class="grid2">
+    <ul>
+      <li>Fine-tune YOLO on Indian data (IDD)</li>
+      <li>RFID + ANPR fusion</li>
+      <li>NETC / UPI / e-challan / VAHAN integration</li>
+      <li>Jetson edge deployment, ByteTrack, homography speed</li>
+      <li>Redis / Kafka scaling · owner mobile app</li>
+    </ul>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+      <p>TollVision shows free-flow tolling, speed enforcement and fraud detection can be unified on commodity hardware with open-source AI.</p>
+      <p class="big" style="margin-top:1em;color:var(--accent)">Thank you — Questions?</p>
+    </div>
+  </div>
+</section>
+
+</div></div>
+<button class="navbtn" id="prev" aria-label="Previous slide">‹</button>
+<button class="navbtn" id="next" aria-label="Next slide">›</button>
+<div class="counter" id="counter"></div>
+<div class="hint">← → to navigate · F full screen</div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var i=0;
+  var m=location.hash.match(/^#(\d+)$/); if(m){i=Math.min(Math.max(parseInt(m[1],10)-1,0),slides.length-1);}
+  function show(n){
+    i=Math.max(0,Math.min(n,slides.length-1));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i);});
+    document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+    if(history.replaceState){history.replaceState(null,'','#'+(i+1));}
+  }
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='ArrowDown'){e.preventDefault();show(i+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'){e.preventDefault();show(i-1);}
+    else if(k==='Home'){show(0);} else if(k==='End'){show(slides.length-1);}
+    else if(k==='f'||k==='F'){ if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();} else {document.exitFullscreen&&document.exitFullscreen();} }
+  });
+  document.getElementById('prev').onclick=function(){show(i-1);};
+  document.getElementById('next').onclick=function(){show(i+1);};
+  var x0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50){show(dx<0?i+1:i-1);}x0=null;});
+  show(i);
+})();
+</script>
+</body>
+</html>

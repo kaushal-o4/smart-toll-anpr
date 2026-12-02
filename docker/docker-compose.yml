@@ -1,0 +1,67 @@
+# TollVision full stack: MySQL 8 + FastAPI backend + React (nginx) frontend.
+# Run from the repo root:   docker compose -f docker/docker-compose.yml up --build
+# Then open http://localhost  (API docs: http://localhost:8000/docs)
+name: tollvision
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: tollvision
+      MYSQL_USER: tollvision
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-tollvision}
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--default-time-zone=+00:00"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # executed in alphabetical order on the first start only
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ../database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://tollvision:${MYSQL_PASSWORD:-tollvision}@mysql:3306/tollvision?charset=utf8mb4
+      SECRET_KEY: ${SECRET_KEY:-please-change-this-secret-key-in-production}
+      AI_API_KEY: ${AI_API_KEY:-tollvision-dev-ai-key}
+      CORS_ORIGINS: http://localhost,http://localhost:5173,http://127.0.0.1
+      APP_TIMEZONE: Asia/Kolkata
+      SEED_ON_STARTUP: "true"
+    volumes:
+      - backend_media:/srv/backend/media
+      - backend_reports:/srv/backend/generated_reports
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        VITE_API_URL: /api/v1
+    restart: unless-stopped
+    depends_on:
+      - backend
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80"
+
+volumes:
+  mysql_data:
+  backend_media:
+  backend_reports:

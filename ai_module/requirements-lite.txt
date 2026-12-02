@@ -1,0 +1,7 @@
+# Simulation-only stack: works on any Python 3.10+ (including 3.15), no PyTorch.
+# opencv-python-headless is optional: the simulator falls back to Pillow if it is missing.
+numpy>=1.24
+pillow>=10.0
+requests>=2.31
+opencv-python-headless>=4.8
+pytest>=7.4

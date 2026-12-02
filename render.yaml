@@ -1,0 +1,39 @@
+# Render.com blueprint: backend (Docker) + frontend (static site).
+# Render has no managed MySQL, so DATABASE_URL falls back to the SQLite file
+# (demo data is re-seeded on each deploy). Set DATABASE_URL to an external
+# MySQL 8 instance for persistence.
+services:
+  - type: web
+    name: tollvision-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AI_API_KEY
+        value: tollvision-dev-ai-key
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: SEED_ON_STARTUP
+        value: "true"
+      - key: CORS_ORIGINS
+        value: https://tollvision-frontend.onrender.com,http://localhost:5173
+      - key: DATABASE_URL
+        sync: false   # optional: mysql+pymysql://user:pass@host:3306/tollvision?charset=utf8mb4
+
+  - type: web
+    name: tollvision-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://tollvision-backend.onrender.com/api/v1
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

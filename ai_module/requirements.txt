@@ -1,0 +1,11 @@
+# Full AI stack (real YOLOv8 + EasyOCR). Use Python 3.10 - 3.12 (PyTorch wheels).
+# For a CPU-only PyTorch install first run:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+ultralytics>=8.1,<9
+easyocr>=1.7
+opencv-python>=4.8
+numpy>=1.24
+pandas>=2.0
+requests>=2.31
+pillow>=10.0
+pytest>=7.4

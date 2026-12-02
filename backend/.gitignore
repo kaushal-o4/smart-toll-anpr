@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.env
+*.db
+*.db-wal
+*.db-shm
+media/
+generated_reports/
+.pytest_cache/
